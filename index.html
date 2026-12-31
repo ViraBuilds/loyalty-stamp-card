@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loyalty Stamp Card - Card Maker &amp; Ledger</title>
+<meta name="description" content="Free browser-only loyalty stamp card maker, A4 printable cards and counter poster, QR fallback, and local ledger.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+<div class="brand"><span class="bmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><circle cx="15.5" cy="10.5" r="1.5"/><path d="M8 15h8"/></svg></span><div><h1>Loyalty Stamp Card</h1><p>Browser-only card maker &amp; ledger</p></div></div>
+<div class="acts" role="toolbar" aria-label="Tools">
+<button id="hd-pc" class="b bo bs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Print Cards</span></button>
+<button id="hd-pp" class="b bo bs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Print Poster</span></button>
+<button id="hd-csv" class="b bo bs">Export CSV</button>
+<button id="hd-exp" class="b bo bs">Backup JSON</button>
+<button id="hd-imp" class="b bo bs">Import JSON</button>
+<input type="file" id="imp-file" accept="application/json,.json" hidden aria-label="Import JSON">
+</div></div></header>
+<div id="smp-bar" class="smp" role="region" aria-label="Sample data" hidden><div class="wrap smp-in"><div class="smp-txt"><span class="badge b-smp">SAMPLE DATA</span><span>Pre-loaded cafe cards for testing.</span></div><button id="smp-clr" class="b bo bs">Clear Sample &amp; Start Fresh</button></div></div>
+<main id="main" class="wrap app">
+<section class="kpis" aria-label="Totals">
+<div class="kpi"><span>Total Customers</span><strong id="st-cust">0</strong></div>
+<div class="kpi"><span>Stamps Issued</span><strong id="st-stmp">0</strong></div>
+<div class="kpi"><span>Rewards Redeemed</span><strong id="st-red">0</strong></div>
+</section>
+<div class="grid">
+<aside class="side">
+<section class="panel"><h2>Counter Stamp &amp; Redeem</h2><p class="sub">Check code in ledger before stamping or redeeming.</p>
+<form id="q-form" class="stk"><div><label for="q-code">Customer Code</label><input id="q-code" class="mono" placeholder="e.g. NR-7K4M" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+<div class="brow"><button type="submit" class="b bp">Add Stamp</button><button type="button" id="q-red" class="b bo">Redeem Reward</button></div>
+<p id="q-msg" class="msg" aria-live="polite"></p></form></section>
+<section class="panel"><div class="ph-row"><div><h2>Card &amp; Shop Settings</h2><p class="sub">Live preview &amp; autosave.</p></div><span id="s-sav" class="pill">Autosaved</span></div>
+<div class="stk">
+<div><label for="s-biz">Business Name</label><input id="s-biz" maxlength="60" placeholder="Northside Roasters"></div>
+<div><label for="s-rew">Reward Text</label><input id="s-rew" maxlength="80" placeholder="Free coffee or pastry"></div>
+<div class="frow"><div><label for="s-num">Stamps Needed</label><select id="s-num" aria-label="Stamps needed"></select></div>
+<div><label for="s-col">Accent</label><input type="color" id="s-col" value="#9A3412" aria-label="Custom colour"></div></div>
+<div><span class="lbl">Accent Theme</span><div class="sws" role="group" aria-label="Accent presets">
+<button class="sw" data-t="espresso" aria-pressed="true"><i style="background:#9A3412"></i>Espresso</button>
+<button class="sw" data-t="matcha" aria-pressed="false"><i style="background:#166534"></i>Matcha</button>
+<button class="sw" data-t="cobalt" aria-pressed="false"><i style="background:#1D4ED8"></i>Cobalt</button>
+<button class="sw" data-t="berry" aria-pressed="false"><i style="background:#9D174D"></i>Berry</button>
+<button class="sw" data-t="charcoal" aria-pressed="false"><i style="background:#1F2937"></i>Charcoal</button>
+</div></div>
+<div><label for="s-trm">Terms / Expiry Note (Optional)</label><input id="s-trm" maxlength="120" placeholder="One stamp per visit."></div>
+</div></section></aside>
+<div class="main">
+<section class="panel"><h2>Create Customer Card &amp; Preview</h2><p class="sub">Unique code + QR (offline code fallback).</p>
+<form id="add-form" class="add-row"><div class="add-fld"><label for="add-name">Customer Name (Optional)</label><input id="add-name" maxlength="60" placeholder="Leave blank for unnamed"></div><button type="submit" class="b ba">Create Stamp Card</button></form>
+<div id="card-prev" class="prev-box" aria-live="polite"></div></section>
+<section class="panel"><h2>Customer Ledger</h2><p class="sub">Search name or code, stamp, redeem, or delete.</p>
+<div class="l-tools"><div class="l-sfld"><label for="l-q" class="sr-only">Search name or code</label><input type="search" id="l-q" placeholder="Search name or code..."></div>
+<div class="l-ffld"><label for="l-f" class="sr-only">Filter status</label><select id="l-f"><option value="all">All customers</option><option value="ready">Ready to redeem</option><option value="progress">In progress</option></select></div></div>
+<div id="l-list" class="l-list" aria-live="polite"></div></section>
+</div></div>
+<section id="p-cards" class="psheet pr-cards" aria-label="Printable cards"></section>
+<section id="p-poster" class="psheet pr-poster" aria-label="Printable counter poster"></section>
+</main>
+<footer class="ftr"><div class="wrap"><h2>Honest Limits &amp; Counter Guidelines</h2><ul class="lims">
+<li><strong>Paper &amp; QR cards can be copied:</strong> staff must verify the code in this ledger before stamping or redeeming.</li>
+<li><strong>No Wallet passes or push alerts:</strong> printable cards and QR codes only (no Apple/Google Wallet or push alerts).</li>
+<li><strong>One browser &amp; device only:</strong> clearing browser data erases the ledger; use <em>Backup JSON</em> to move devices.</li>
+</ul></div></footer>
+<div id="dlg" class="dlg-bg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" hidden><div class="dlg-box"><h2 id="dlg-t">Confirm</h2><p id="dlg-m"></p><div class="dlg-acts"><button id="dlg-no" class="b bo">Cancel</button><button id="dlg-ok" class="b ba">Confirm</button></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
